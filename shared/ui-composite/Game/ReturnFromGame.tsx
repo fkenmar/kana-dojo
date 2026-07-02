@@ -116,14 +116,17 @@ const Return = ({ isHidden, gameMode, onQuit }: ReturnProps) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isHidden]);
 
-  // Keyboard shortcuts
+  // Keyboard shortcuts — only while the exit button is actually visible,
+  // otherwise Escape re-triggers handleExit behind overlays like the
+  // session summary and double-counts the session (see issue #22704).
   useEffect(() => {
+    if (isHidden) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') buttonRef.current?.click();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [isHidden]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
